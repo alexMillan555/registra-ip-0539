@@ -58,6 +58,9 @@ const Dashboard = () => {
         <Link to="/registrar-obra" className="btn-registrar-obra">
           + Registrar Nueva Obra
         </Link>
+        <Link to="/casos" className="btn-casos-plagio">
+          ⚠️Casos de plagio
+        </Link>
       </div>
 
       <div className="galeria-section">

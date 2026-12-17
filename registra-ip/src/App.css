@@ -90,6 +90,7 @@
     font-weight: 700;
     margin: 0;
     letter-spacing: 1px;
+    color: gray;
   }
   
   /* =========================================
@@ -958,6 +959,28 @@
    .btn-registrar-obra {
     display: inline-block;
     background: #050539;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+    box-shadow: 0 4px 12px rgba(5, 5, 57, 0.2);
+  }
+  
+  .btn-registrar-obra:hover {
+    background: #1E1E6B;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(5, 5, 57, 0.3);
+    color: white;
+  }
+
+  /* =========================================
+   BOTÓN CASOS PLAGIO
+   ========================================= */
+   .btn-casos-plagio{
+    display: inline-block;
+    background: red;
     color: white;
     padding: 0.75rem 1.5rem;
     border-radius: 8px;
@@ -2143,4 +2166,128 @@
 @media (max-width: 600px) {
   .comparador-container { padding: 1rem; }
   .comparador-grid { grid-template-columns: 1fr; }
+}
+
+/*CASOS*/
+
+.casos-container {
+  max-width: 1200px;
+  margin: 2rem auto;
+  padding: 2rem;
+}
+
+.casos-titulo {
+  color: #050539;
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.casos-board {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.casos-columna {
+  background: #F3F4F6;
+  border-radius: 10px;
+  padding: 1rem;
+  min-height: 400px;
+}
+
+.columna-titulo {
+  color: #050539;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.columna-count {
+  color: #6B7280;
+  font-weight: 400;
+}
+
+.caso-card {
+  background: #FFFFFF;
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-bottom: 0.75rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.08);
+  cursor: grab;
+  border-left: 4px solid #050539;
+}
+
+.caso-card:active { cursor: grabbing; }
+
+.caso-folios {
+  font-size: 0.85rem;
+  color: #6B7280;
+}
+
+.caso-porcentaje {
+  font-weight: 700;
+  color: #EF4444;
+  font-size: 0.9rem;
+}
+
+.caso-tiempo {
+  font-size: 0.8rem;
+  color: #9CA3AF;
+}
+
+.casos-msg {
+  text-align: center;
+  color: #6B7280;
+  padding: 1rem;
+}
+
+.casos-error { color: #EF4444; }
+
+/* Responsive: en móvil, columnas apiladas */
+@media (max-width: 600px) {
+  .casos-board {
+    grid-template-columns: 1fr;
+  }
+  .casos-columna {
+    min-height: auto;
+  }
+}
+
+/* Estado vacío global */
+.casos-vacio {
+  text-align: center;
+  padding: 3rem 1rem;
+  background: #F9FAFB;
+  border-radius: 12px;
+  border: 2px dashed #D1D5DB;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.casos-vacio-icono {
+  font-size: 3rem;
+  margin: 0 0 0.5rem;
+}
+
+.casos-vacio-texto {
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #050539;
+  margin: 0 0 0.5rem;
+}
+
+.casos-vacio-subtexto {
+  font-size: 0.9rem;
+  color: #6B7280;
+  margin: 0;
+}
+
+/* Mensaje por columna vacía */
+.columna-vacia {
+  text-align: center;
+  color: #9CA3AF;
+  font-size: 0.85rem;
+  font-style: italic;
+  padding: 1rem 0;
+  margin: 0;
 }
