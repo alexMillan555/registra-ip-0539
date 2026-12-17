@@ -324,7 +324,7 @@ app.post('/casos', (req, res) => {
 });
 
 // ============================================================
-// PATCH /casos/:folio/estado — con validación de rol
+// PATCH /casos/:folio/estado — con validación de rol 
 // ============================================================
 app.patch('/casos/:folio/estado', (req, res) => {
   try {
