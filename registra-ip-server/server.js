@@ -129,7 +129,102 @@ app.get('/obras', (req, res) => {
   }
 });
 
+app.get('/obras/:folio/similares', (req, res) => {
+  try {
+    const { folio } = req.params;
+
+    // 1. Verificar que la carpeta exista
+    if (!fs.existsSync(dataDir)) {
+      return res.status(404).json({ error: 'No hay obras registradas.' });
+    }
+
+    // 2. Leer todas las obras desde data/obras/*.json
+    const archivos = fs.readdirSync(dataDir).filter(f => f.endsWith('.json'));
+    const obras = archivos.map(archivo => {
+      const contenido = fs.readFileSync(path.join(dataDir, archivo), 'utf-8');
+      return JSON.parse(contenido);
+    });
+
+    // 3. Buscar la obra original por folio
+    const original = obras.find(o => o.folio === folio);
+    if (!original) {
+      return res.status(404).json({ error: `No se encontró la obra con folio ${folio}.` });
+    }
+
+    // 4. Texto base de la original: título + descripción
+    const textoOriginal = `${original.titulo || ''} ${original.descripcion || ''}`;
+
+    // 5. Comparar contra todas las demás (excluyendo la original)
+    const comparaciones = obras
+      .filter(o => o.folio !== folio)
+      .map(o => {
+        const textoOtro = `${o.titulo || ''} ${o.descripcion || ''}`;
+        const porcentaje = compararTextos(textoOriginal, textoOtro);
+        return {
+          folio: o.folio,
+          titulo: o.titulo,
+          categoria: o.categoria,
+          autor: o.autor,
+          descripcion: o.descripcion,
+          rutaArchivo: o.rutaArchivo,
+          porcentajeSimilitud: porcentaje
+        };
+      });
+
+    // 6. Ordenar de mayor a menor y tomar las 3 primeras
+    comparaciones.sort((x, y) => y.porcentajeSimilitud - x.porcentajeSimilitud);
+    const top3 = comparaciones.slice(0, 3);
+
+    // 7. Responder
+    res.json({
+      obraOriginal: {
+        folio: original.folio,
+        titulo: original.titulo,
+        categoria: original.categoria,
+        autor: original.autor,
+        descripcion: original.descripcion,
+        rutaArchivo: original.rutaArchivo
+      },
+      similares: top3
+    });
+
+  } catch (error) {
+    console.error('Error al calcular similitudes:', error);
+    res.status(500).json({ error: 'Error interno al calcular similitudes.' });
+  }
+});
+
 // 8. Encender servidor
 app.listen(PORT, () => {
   console.log(`Servidor Express corriendo en http://localhost:${PORT}`);
 });
+
+function compararTextos(a, b) {
+  // 1. Normalizar: minúsculas, quitar acentos, quitar signos
+  const normalizar = (texto) =>
+    (texto || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '') // quita acentos
+      .replace(/[^a-z0-9\s]/g, ' ')    // quita signos
+      .split(/\s+/)
+      .filter(p => p.length > 2);      // ignora palabras muy cortas
+
+  const palabrasA = new Set(normalizar(a));
+  const palabrasB = new Set(normalizar(b));
+
+  // 2. Si alguna está vacía, similitud 0
+  if (palabrasA.size === 0 || palabrasB.size === 0) return 0;
+
+  // 3. Intersección: palabras únicas en común
+  let comunes = 0;
+  for (const palabra of palabrasA) {
+    if (palabrasB.has(palabra)) comunes++;
+  }
+
+  // 4. Total de palabras únicas (unión)
+  const union = palabrasA.size + palabrasB.size - comunes;
+
+  // 5. Porcentaje = comunes / union * 100 (redondeado)
+  return Math.round((comunes / union) * 100);
+}
