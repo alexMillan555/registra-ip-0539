@@ -1016,6 +1016,91 @@
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
     gap: 1.5rem;
   }
+
+  .galeria-container {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 2rem;
+  }
+  
+  .galeria-titulo {
+    color: #050539;
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+  
+  .galeria-filtro {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+  }
+  
+  .galeria-filtro select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #D1D5DB;
+    border-radius: 6px;
+    font-size: 1rem;
+  }
+  
+  .galeria-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .galeria-card {
+    background: #F9FAFB;
+    border-radius: 10px;
+    padding: 1rem;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    text-align: center;
+  }
+  
+  .galeria-img {
+    max-width: 100%;
+    max-height: 180px;
+    border-radius: 6px;
+    margin-bottom: 0.5rem;
+    object-fit: cover;
+  }
+  
+  .galeria-meta {
+    font-size: 0.85rem;
+    color: #6B7280;
+    margin: 0.25rem 0;
+  }
+  
+  .galeria-folio {
+    font-size: 0.75rem;
+    color: #9CA3AF;
+  }
+  
+  .galeria-btn {
+    display: inline-block;
+    margin-top: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: #050539;
+    color: white;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+  
+  .galeria-btn:hover { background: #1E1E6B; }
+  
+  .galeria-msg {
+    text-align: center;
+    color: #6B7280;
+    padding: 1rem;
+  }
+  
+  @media (max-width: 600px) {
+    .galeria-container { padding: 1rem; }
+    .galeria-grid { grid-template-columns: 1fr; }
+  }
   
   /* =========================================
      TARJETA DE OBRA
@@ -2301,6 +2386,10 @@
   padding: 0.75rem 1rem;
   margin-bottom: 1rem;
   font-weight: 600;
+}
+
+.casos-error-403 p {
+  margin: 0 0 0.75rem 0;
 }
 
 .casos-solo-lectura {

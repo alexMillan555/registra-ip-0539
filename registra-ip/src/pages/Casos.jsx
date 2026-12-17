@@ -117,9 +117,15 @@ const Casos = () => {
       {/* Mensaje de error 403 / transición inválida */}
       {mensajeError && (
         <div className="casos-error-403" role="alert">
-          ⚠️ {mensajeError}
+            <p>⚠️ {mensajeError}</p>
+            <button
+            className="btn-volver-dashboard"
+            onClick={() => navigate('/dashboard')}
+            >
+            ← Volver al Dashboard
+            </button>
         </div>
-      )}
+        )}
 
       {casos.length === 0 ? (
         <p className="casos-vacio">Sin casos reportados</p>
@@ -161,7 +167,9 @@ const Casos = () => {
                             >
                               <p><strong>{caso.folio}</strong></p>
                               <p className="caso-folios">
-                                {caso.folioObraOriginal} → {caso.folioObraSospechosa}
+                                  <strong>{caso.tituloObraOriginal || caso.folioObraOriginal}</strong>
+                                  {' → '}
+                                  <strong>{caso.tituloObraSospechosa || caso.folioObraSospechosa}</strong>
                               </p>
                               <p className="caso-porcentaje">
                                 Similitud: {caso.porcentajeSimilitud}%
