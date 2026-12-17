@@ -15,9 +15,24 @@ app.use(express.json()); // Para parsear JSON en futuros endpoints
 const uploadsDir = path.join(__dirname, 'uploads');
 const dataDir = path.join(__dirname, 'data', 'obras');
 
+const casosDir = path.join(__dirname, 'data', 'casos');
+if (!fs.existsSync(casosDir)) fs.mkdirSync(casosDir, { recursive: true });
+
 // 3. Crear carpetas si no existen (por seguridad)
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
+
+// ============================================================
+// ESTADOS Y TRANSICIONES VÁLIDAS
+// ============================================================
+const ESTADOS = ['Reportado', 'En revisión', 'Resuelto'];
+
+// Mapa: estado actual -> estado al que SÍ se puede pasar
+const TRANSICIONES_VALIDAS = {
+  'Reportado': ['En revisión'],
+  'En revisión': ['Resuelto'],
+  'Resuelto': [] // estado final, no sale
+};
 
 // 4. Configuración de Multer (para el archivo)
 const storage = multer.diskStorage({
@@ -191,6 +206,127 @@ app.get('/obras/:folio/similares', (req, res) => {
   } catch (error) {
     console.error('Error al calcular similitudes:', error);
     res.status(500).json({ error: 'Error interno al calcular similitudes.' });
+  }
+});
+
+// ============================================================
+// GET /casos — lista todos los casos
+// ============================================================
+app.get('/casos', (req, res) => {
+  try {
+    if (!fs.existsSync(casosDir)) {
+      return res.json({ total: 0, casos: [] });
+    }
+    const archivos = fs.readdirSync(casosDir).filter(f => f.endsWith('.json'));
+    const casos = archivos.map(archivo => {
+      const contenido = fs.readFileSync(path.join(casosDir, archivo), 'utf-8');
+      return JSON.parse(contenido);
+    });
+    res.json({ total: casos.length, casos });
+  } catch (error) {
+    console.error('Error al listar casos:', error);
+    res.status(500).json({ error: 'Error interno al listar los casos.' });
+  }
+});
+
+// ============================================================
+// POST /casos — crea un caso nuevo
+// Body: { folio, folioObraOriginal, folioObraSospechosa, porcentajeSimilitud }
+// ============================================================
+app.post('/casos', (req, res) => {
+  try {
+    const { folio, folioObraOriginal, folioObraSospechosa, porcentajeSimilitud } = req.body;
+
+    // Validar campos obligatorios
+    if (!folio || !folioObraOriginal || !folioObraSospechosa || porcentajeSimilitud === undefined) {
+      return res.status(400).json({
+        error: 'Faltan campos obligatorios: folio, folioObraOriginal, folioObraSospechosa, porcentajeSimilitud.'
+      });
+    }
+
+    // Validar que el folio no exista ya
+    const jsonPath = path.join(casosDir, `${folio}.json`);
+    if (fs.existsSync(jsonPath)) {
+      return res.status(409).json({ error: `Ya existe un caso con el folio ${folio}.` });
+    }
+
+    // Crear el caso (siempre nace en "Reportado")
+    const ahora = new Date().toISOString();
+    const nuevoCaso = {
+      folio,
+      folioObraOriginal,
+      folioObraSospechosa,
+      porcentajeSimilitud,
+      estado: 'Reportado',
+      fechaReporte: ahora,
+      fechaCambioEstado: ahora
+    };
+
+    fs.writeFileSync(jsonPath, JSON.stringify(nuevoCaso, null, 2), 'utf-8');
+
+    res.status(201).json({ mensaje: 'Caso creado exitosamente', caso: nuevoCaso });
+  } catch (error) {
+    console.error('Error al crear caso:', error);
+    res.status(500).json({ error: 'Error interno al crear el caso.' });
+  }
+});
+
+// ============================================================
+// PATCH /casos/:folio/estado — cambia el estado de un caso
+// Body: { nuevoEstado }
+// Valida transiciones: Reportado -> En revisión -> Resuelto
+// ============================================================
+app.patch('/casos/:folio/estado', (req, res) => {
+  try {
+    const { folio } = req.params;
+    const { nuevoEstado } = req.body;
+
+    // 1. Validar que el nuevo estado exista
+    if (!ESTADOS.includes(nuevoEstado)) {
+      return res.status(400).json({
+        error: `Estado inválido. Estados permitidos: ${ESTADOS.join(', ')}.`
+      });
+    }
+
+    // 2. Leer el caso
+    const jsonPath = path.join(casosDir, `${folio}.json`);
+    if (!fs.existsSync(jsonPath)) {
+      return res.status(404).json({ error: `No se encontró el caso con folio ${folio}.` });
+    }
+    const caso = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+
+    // 3. Validar transición lógica
+    const permitidos = TRANSICIONES_VALIDAS[caso.estado] || [];
+    if (!permitidos.includes(nuevoEstado)) {
+      return res.status(400).json({
+        error: `Transición inválida: no se puede pasar de "${caso.estado}" a "${nuevoEstado}".`,
+        transicionesPermitidas: permitidos
+      });
+    }
+
+    // 4. Actualizar estado y fecha de cambio
+    caso.estado = nuevoEstado;
+    caso.fechaCambioEstado = new Date().toISOString();
+
+    // 5. Guardar
+    fs.writeFileSync(jsonPath, JSON.stringify(caso, null, 2), 'utf-8');
+
+    res.json({ mensaje: 'Estado actualizado', caso });
+  } catch (error) {
+    console.error('Error al cambiar estado:', error);
+    res.status(500).json({ error: 'Error interno al cambiar el estado.' });
+  }
+});
+
+app.get('/casos/:folio', (req, res) => {
+  try {
+    const jsonPath = path.join(casosDir, `${req.params.folio}.json`);
+    if (!fs.existsSync(jsonPath)) {
+      return res.status(404).json({ error: 'Caso no encontrado.' });
+    }
+    res.json(JSON.parse(fs.readFileSync(jsonPath, 'utf-8')));
+  } catch (error) {
+    res.status(500).json({ error: 'Error interno.' });
   }
 });
 
