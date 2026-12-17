@@ -1,0 +1,98 @@
+[
+  {
+    "id": "NOT-1797489063400-35",
+    "tipo": "cambio_estado",
+    "mensaje": "El caso CASO-1797487504855 cambió a \"En revisión\".",
+    "folioCaso": "CASO-1797487504855",
+    "foliosObras": [
+      "OBRA-0539-006",
+      "OBRA-0539-003"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:31:03.400Z"
+  },
+  {
+    "id": "NOT-1797487578736-592",
+    "tipo": "caso_creado",
+    "mensaje": "Nuevo caso CASO-1797487578706 reportado: OBRA-0539-004 vs OBRA-0539-003 (100% de similitud).",
+    "folioCaso": "CASO-1797487578706",
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-003"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:18.736Z"
+  },
+  {
+    "id": "NOT-1797487576596-186",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-004 y OBRA-0539-005 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-005"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:16.596Z"
+  },
+  {
+    "id": "NOT-1797487576594-35",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-004 y OBRA-0539-003 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-003"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:16.594Z"
+  },
+  {
+    "id": "NOT-1797487576591-808",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-004 y OBRA-0539-002 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-002"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:16.591Z"
+  },
+  {
+    "id": "NOT-1797487576584-906",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-004 y OBRA-0539-005 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-005"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:16.584Z"
+  },
+  {
+    "id": "NOT-1797487576583-625",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-004 y OBRA-0539-003 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-003"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:16.583Z"
+  },
+  {
+    "id": "NOT-1797487576581-594",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-004 y OBRA-0539-002 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-004",
+      "OBRA-0539-002"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T06:06:16.581Z"
+  }
+]

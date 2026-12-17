@@ -22,6 +22,12 @@ if (!fs.existsSync(casosDir)) fs.mkdirSync(casosDir, { recursive: true });
 if (!fs.existsSync(uploadsDir)) fs.mkdirSync(uploadsDir, { recursive: true });
 if (!fs.existsSync(dataDir)) fs.mkdirSync(dataDir, { recursive: true });
 
+// Rutas
+const notificacionesPath = path.join(__dirname, 'data', 'notificaciones.json');
+
+if (!fs.existsSync(notificacionesPath)) {
+  fs.writeFileSync(notificacionesPath, JSON.stringify([]), 'utf-8');
+}
 // ============================================================
 // ESTADOS Y TRANSICIONES VÁLIDAS
 // ============================================================
@@ -103,6 +109,36 @@ app.post('/obras', upload.single('archivo'), (req, res) => {
 
 // 6. Ruta para ver los archivos subidos (públicos)
 app.use('/uploads', express.static(uploadsDir));
+
+// Helper para leer/escribir
+const leerNotificaciones = () => {
+  try {
+    return JSON.parse(fs.readFileSync(notificacionesPath, 'utf-8'));
+  } catch {
+    return [];
+  }
+};
+
+const guardarNotificaciones = (lista) => {
+  fs.writeFileSync(notificacionesPath, JSON.stringify(lista, null, 2), 'utf-8');
+};
+
+// Crear notificación
+const crearNotificacion = ({ tipo, mensaje, folioCaso, foliosObras }) => {
+  const lista = leerNotificaciones();
+  const nueva = {
+    id: `NOT-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    tipo,
+    mensaje,
+    folioCaso: folioCaso || null,
+    foliosObras: foliosObras || [],
+    leida: false,
+    fecha: new Date().toISOString()
+  };
+  lista.unshift(nueva); // más recientes primero
+  guardarNotificaciones(lista);
+  return nueva;
+};
 
 // 7. Ruta de prueba
 // ==========================================
@@ -190,6 +226,18 @@ app.get('/obras/:folio/similares', (req, res) => {
     comparaciones.sort((x, y) => y.porcentajeSimilitud - x.porcentajeSimilitud);
     const top3 = comparaciones.slice(0, 3);
 
+    // Dentro de GET /obras/:folio/similares, después de top3:
+    top3.forEach(s => {
+      if (s.porcentajeSimilitud > 70) {
+        crearNotificacion({
+          tipo: 'similitud_alta',
+          mensaje: `Posible plagio: ${original.folio} y ${s.folio} tienen ${s.porcentajeSimilitud}% de similitud.`,
+          folioCaso: null,
+          foliosObras: [original.folio, s.folio]
+        });
+      }
+    });
+
     // 7. Responder
     res.json({
       obraOriginal: {
@@ -230,27 +278,23 @@ app.get('/casos', (req, res) => {
 });
 
 // ============================================================
-// POST /casos — crea un caso nuevo
-// Body: { folio, folioObraOriginal, folioObraSospechosa, porcentajeSimilitud }
+// POST /casos — crea un caso nuevo y genera notificación
 // ============================================================
 app.post('/casos', (req, res) => {
   try {
     const { folio, folioObraOriginal, folioObraSospechosa, porcentajeSimilitud } = req.body;
 
-    // Validar campos obligatorios
     if (!folio || !folioObraOriginal || !folioObraSospechosa || porcentajeSimilitud === undefined) {
       return res.status(400).json({
         error: 'Faltan campos obligatorios: folio, folioObraOriginal, folioObraSospechosa, porcentajeSimilitud.'
       });
     }
 
-    // Validar que el folio no exista ya
     const jsonPath = path.join(casosDir, `${folio}.json`);
     if (fs.existsSync(jsonPath)) {
       return res.status(409).json({ error: `Ya existe un caso con el folio ${folio}.` });
     }
 
-    // Crear el caso (siempre nace en "Reportado")
     const ahora = new Date().toISOString();
     const nuevoCaso = {
       folio,
@@ -264,6 +308,14 @@ app.post('/casos', (req, res) => {
 
     fs.writeFileSync(jsonPath, JSON.stringify(nuevoCaso, null, 2), 'utf-8');
 
+    // 👇 AQUÍ: generar la notificación automática
+    crearNotificacion({
+      tipo: 'caso_creado',
+      mensaje: `Nuevo caso ${folio} reportado: ${folioObraOriginal} vs ${folioObraSospechosa} (${porcentajeSimilitud}% de similitud).`,
+      folioCaso: folio,
+      foliosObras: [folioObraOriginal, folioObraSospechosa]
+    });
+
     res.status(201).json({ mensaje: 'Caso creado exitosamente', caso: nuevoCaso });
   } catch (error) {
     console.error('Error al crear caso:', error);
@@ -272,30 +324,41 @@ app.post('/casos', (req, res) => {
 });
 
 // ============================================================
-// PATCH /casos/:folio/estado — cambia el estado de un caso
-// Body: { nuevoEstado }
-// Valida transiciones: Reportado -> En revisión -> Resuelto
+// PATCH /casos/:folio/estado — con validación de rol
 // ============================================================
 app.patch('/casos/:folio/estado', (req, res) => {
   try {
     const { folio } = req.params;
     const { nuevoEstado } = req.body;
+    const rol = req.header('x-rol');
 
-    // 1. Validar que el nuevo estado exista
+    // 1. Validar rol
+    if (rol === 'Creador') {
+      return res.status(403).json({
+        error: 'Error 403. Como creador solo puedes ver los casos de plagio. No puedes modificarlos.'
+      });
+    }
+    if (!rol || !['Moderador', 'Administrador'].includes(rol)) {
+      return res.status(403).json({
+        error: 'Error 403. No tienes permiso para cambiar el estado de un caso. Se requiere rol Moderador o Administrador.'
+      });
+    }
+
+    // 2. Validar estado
     if (!ESTADOS.includes(nuevoEstado)) {
       return res.status(400).json({
         error: `Estado inválido. Estados permitidos: ${ESTADOS.join(', ')}.`
       });
     }
 
-    // 2. Leer el caso
+    // 3. Leer caso
     const jsonPath = path.join(casosDir, `${folio}.json`);
     if (!fs.existsSync(jsonPath)) {
       return res.status(404).json({ error: `No se encontró el caso con folio ${folio}.` });
     }
     const caso = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
 
-    // 3. Validar transición lógica
+    // 4. Validar transición
     const permitidos = TRANSICIONES_VALIDAS[caso.estado] || [];
     if (!permitidos.includes(nuevoEstado)) {
       return res.status(400).json({
@@ -304,12 +367,18 @@ app.patch('/casos/:folio/estado', (req, res) => {
       });
     }
 
-    // 4. Actualizar estado y fecha de cambio
+    // 5. Actualizar
     caso.estado = nuevoEstado;
     caso.fechaCambioEstado = new Date().toISOString();
-
-    // 5. Guardar
     fs.writeFileSync(jsonPath, JSON.stringify(caso, null, 2), 'utf-8');
+
+    // 6. Notificación automática
+    crearNotificacion({
+      tipo: 'cambio_estado',
+      mensaje: `El caso ${folio} cambió a "${nuevoEstado}".`,
+      folioCaso: folio,
+      foliosObras: [caso.folioObraOriginal, caso.folioObraSospechosa]
+    });
 
     res.json({ mensaje: 'Estado actualizado', caso });
   } catch (error) {
@@ -327,6 +396,95 @@ app.get('/casos/:folio', (req, res) => {
     res.json(JSON.parse(fs.readFileSync(jsonPath, 'utf-8')));
   } catch (error) {
     res.status(500).json({ error: 'Error interno.' });
+  }
+});
+
+// ============================================================
+// PATCH /casos/:folio/estado — con validación de rol
+// Header requerido: x-rol (Creador | Moderador | Administrador)
+// ============================================================
+app.patch('/casos/:folio/estado', (req, res) => {
+  try {
+    const { folio } = req.params;
+    const { nuevoEstado } = req.body;
+    const rol = req.header('x-rol');
+
+    // 1. Validar rol
+    if (!rol || !['Moderador', 'Administrador'].includes(rol)) {
+      return res.status(403).json({
+        error: 'No tienes permiso para cambiar el estado de un caso. Se requiere rol Moderador o Administrador.'
+      });
+    }
+
+    // 2. Validar estado
+    if (!ESTADOS.includes(nuevoEstado)) {
+      return res.status(400).json({
+        error: `Estado inválido. Estados permitidos: ${ESTADOS.join(', ')}.`
+      });
+    }
+
+    // 3. Leer caso
+    const jsonPath = path.join(casosDir, `${folio}.json`);
+    if (!fs.existsSync(jsonPath)) {
+      return res.status(404).json({ error: `No se encontró el caso con folio ${folio}.` });
+    }
+    const caso = JSON.parse(fs.readFileSync(jsonPath, 'utf-8'));
+
+    // 4. Validar transición
+    const permitidos = TRANSICIONES_VALIDAS[caso.estado] || [];
+    if (!permitidos.includes(nuevoEstado)) {
+      return res.status(400).json({
+        error: `Transición inválida: no se puede pasar de "${caso.estado}" a "${nuevoEstado}".`,
+        transicionesPermitidas: permitidos
+      });
+    }
+
+    // 5. Actualizar
+    caso.estado = nuevoEstado;
+    caso.fechaCambioEstado = new Date().toISOString();
+    fs.writeFileSync(jsonPath, JSON.stringify(caso, null, 2), 'utf-8');
+
+    // 6. Notificación automática (ver 2.3)
+    crearNotificacion({
+      tipo: 'cambio_estado',
+      mensaje: `El caso ${folio} cambió a "${nuevoEstado}".`,
+      folioCaso: folio,
+      foliosObras: [caso.folioObraOriginal, caso.folioObraSospechosa]
+    });
+
+    res.json({ mensaje: 'Estado actualizado', caso });
+  } catch (error) {
+    console.error('Error al cambiar estado:', error);
+    res.status(500).json({ error: 'Error interno al cambiar el estado.' });
+  }
+});
+
+// ============================================================
+// GET /notificaciones — lista todas
+// ============================================================
+app.get('/notificaciones', (req, res) => {
+  try {
+    const lista = leerNotificaciones();
+    res.json({ total: lista.length, noLeidas: lista.filter(n => !n.leida).length, notificaciones: lista });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al leer notificaciones.' });
+  }
+});
+
+// ============================================================
+// PATCH /notificaciones/:id/leida — marcar como leída
+// ============================================================
+app.patch('/notificaciones/:id/leida', (req, res) => {
+  try {
+    const { id } = req.params;
+    const lista = leerNotificaciones();
+    const idx = lista.findIndex(n => n.id === id);
+    if (idx === -1) return res.status(404).json({ error: 'Notificación no encontrada.' });
+    lista[idx].leida = true;
+    guardarNotificaciones(lista);
+    res.json({ mensaje: 'Notificación marcada como leída', notificacion: lista[idx] });
+  } catch (error) {
+    res.status(500).json({ error: 'Error al actualizar notificación.' });
   }
 });
 
