@@ -9,6 +9,7 @@ const PORT = 4000;
 
 // 1. Middlewares básicos
 app.use(cors());
+app.use(cors({ origin: ['https://registra-ip-0539.vercel.app/', 'http://localhost:5173'] }));
 app.use(express.json()); // Para parsear JSON en futuros endpoints
 
 // 2. Definir rutas de carpetas

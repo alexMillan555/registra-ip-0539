@@ -1,5 +1,17 @@
 [
   {
+    "id": "NOT-1797493060129-839",
+    "tipo": "cambio_estado",
+    "mensaje": "El caso CASO-001 cambió a \"Resuelto\".",
+    "folioCaso": "CASO-001",
+    "foliosObras": [
+      "OBRA-0539-011",
+      "OBRA-0539-016"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:37:40.129Z"
+  },
+  {
     "id": "NOT-1797492028468-47",
     "tipo": "similitud_alta",
     "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-005 tienen 100% de similitud.",
