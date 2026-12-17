@@ -261,6 +261,7 @@ app.get('/obras/:folio/similares', (req, res) => {
 // GET /casos — lista todos los casos
 // ============================================================
 app.get('/casos', (req, res) => {
+  
   try {
     if (!fs.existsSync(casosDir)) {
       return res.json({ total: 0, casos: [] });
@@ -270,7 +271,23 @@ app.get('/casos', (req, res) => {
       const contenido = fs.readFileSync(path.join(casosDir, archivo), 'utf-8');
       return JSON.parse(contenido);
     });
-    res.json({ total: casos.length, casos });
+
+    // Dentro de GET /casos, después de leer los casos:
+    const casosConTitulos = casos.map(caso => {
+      const leerTitulo = (folio) => {
+        const p = path.join(dataDir, `${folio}.json`);
+        if (!fs.existsSync(p)) return null;
+        try { return JSON.parse(fs.readFileSync(p, 'utf-8')).titulo; }
+        catch { return null; }
+      };
+      return {
+        ...caso,
+        tituloObraOriginal: leerTitulo(caso.folioObraOriginal),
+        tituloObraSospechosa: leerTitulo(caso.folioObraSospechosa)
+      };
+    });
+    res.json({ total: casosConTitulos.length, casos: casosConTitulos });
+    // res.json({ total: casos.length, casos });
   } catch (error) {
     console.error('Error al listar casos:', error);
     res.status(500).json({ error: 'Error interno al listar los casos.' });

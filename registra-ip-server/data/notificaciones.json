@@ -1,5 +1,77 @@
 [
   {
+    "id": "NOT-1797492028468-47",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-005 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-003",
+      "OBRA-0539-005"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:20:28.468Z"
+  },
+  {
+    "id": "NOT-1797492028468-161",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-004 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-003",
+      "OBRA-0539-004"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:20:28.468Z"
+  },
+  {
+    "id": "NOT-1797492028467-740",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-002 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-003",
+      "OBRA-0539-002"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:20:28.467Z"
+  },
+  {
+    "id": "NOT-1797492028454-592",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-005 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-003",
+      "OBRA-0539-005"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:20:28.454Z"
+  },
+  {
+    "id": "NOT-1797492028453-712",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-004 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-003",
+      "OBRA-0539-004"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:20:28.453Z"
+  },
+  {
+    "id": "NOT-1797492028451-986",
+    "tipo": "similitud_alta",
+    "mensaje": "Posible plagio: OBRA-0539-003 y OBRA-0539-002 tienen 100% de similitud.",
+    "folioCaso": null,
+    "foliosObras": [
+      "OBRA-0539-003",
+      "OBRA-0539-002"
+    ],
+    "leida": false,
+    "fecha": "2026-12-17T07:20:28.451Z"
+  },
+  {
     "id": "NOT-1797489063400-35",
     "tipo": "cambio_estado",
     "mensaje": "El caso CASO-1797487504855 cambió a \"En revisión\".",
@@ -8,7 +80,7 @@
       "OBRA-0539-006",
       "OBRA-0539-003"
     ],
-    "leida": false,
+    "leida": true,
     "fecha": "2026-12-17T06:31:03.400Z"
   },
   {
