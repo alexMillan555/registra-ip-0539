@@ -10,7 +10,7 @@ const Dashboard = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    const usuarioString = localStorage.getItem('registraUsuarioIp');
+    const usuarioString = localStorage.getItem('registraIpUsuario');
     if (usuarioString) setUsuario(JSON.parse(usuarioString));
   }, []);
 
@@ -35,7 +35,7 @@ const Dashboard = () => {
   }, []);
 
   const handleCerrarSesion = () => {
-    localStorage.removeItem('registraUsuarioIp');
+    localStorage.removeItem('registraIpUsuario');
     navigate('/', { replace: true });
   };
 
@@ -46,7 +46,7 @@ const Dashboard = () => {
       <div className="dashboard-header">
         <div>
           <h1 className="dashboard-title">Hola, {usuario.nombre} 👋</h1>
-          <p className="dashboard-subtitle">Rol: {usuario.tipoCreador} | Correo: {usuario.correo}</p>
+          <p className="dashboard-subtitle">Tipo Creador: {usuario.tipoCreador} | Correo: {usuario.correo} | <strong>Rol:</strong> {usuario.rol} </p>
         </div>
         <button onClick={handleCerrarSesion} className="btn-logout">Cerrar Sesión</button>
       </div>
@@ -60,6 +60,9 @@ const Dashboard = () => {
         </Link>
         <Link to="/casos" className="btn-casos-plagio">
           ⚠️Casos de plagio
+        </Link>
+        <Link to="/notificaciones" className="btn-notificaciones">
+          🔔 Centro de notificaciones
         </Link>
       </div>
 

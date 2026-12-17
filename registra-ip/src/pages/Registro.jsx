@@ -2,6 +2,14 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import '../App.css'; // Ajusta la ruta de tu CSS si es necesario
 
+// 👇 Función auxiliar a nivel de módulo (fuera del componente)
+const asignarRol = (correo) => {
+  const c = (correo || '').toLowerCase();
+  if (c.includes('admin')) return 'Administrador';
+  if (c.includes('mod')) return 'Moderador';
+  return 'Creador';
+};
+
 const Registro = () => {
   const [formData, setFormData] = useState({ nombre: '', correo: '', tipoCreador: '' });
   const [errores, setErrores] = useState({});
@@ -11,7 +19,7 @@ const Registro = () => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
     if (errores[name]) setErrores({ ...errores, [name]: '' });
-  };
+  }; 
 
   const validarFormulario = () => {
     let nuevosErrores = {};
@@ -28,14 +36,23 @@ const Registro = () => {
     setErrores(nuevosErrores);
     return Object.keys(nuevosErrores).length === 0;
   };
+  // Al guardar:
+  const usuarioConRol = { ...formData, rol: asignarRol(formData.correo) };
+  localStorage.setItem('registraIpUsuario', JSON.stringify(usuarioConRol));
 
   const handleSubmit = (e) => {
     e.preventDefault();
     console.log('Datos:', formData); // Ver qué datos hay
   
-    if (validarFormulario()) {
+    if (validarFormulario()) {    
+      const usuarioConRol = {
+        ...formData,
+        rol: asignarRol(formData.correo)
+      };
+      localStorage.setItem('registraIpUsuario', JSON.stringify(usuarioConRol));
+      
       console.log('Válido - redirigiendo'); // 
-      localStorage.setItem('registraUsuarioIp', JSON.stringify(formData));
+      // localStorage.setItem('registraIpUsuario', JSON.stringify(usuarioConRol));
       navigate('/dashboard');
     } else {
       console.log('Errores:', errores); // Ver qué falló

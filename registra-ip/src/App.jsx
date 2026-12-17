@@ -8,6 +8,8 @@ import ObraDetalle from './pages/ObraDetalle'; // 🔑 NUEVO IMPORT
 import Galeria from './pages/Galeria'; // 🔑 NUEVO IMPORT
 import ComparadorSimilitud from './pages/ComparadorSimilitud';
 import Casos from './pages/Casos';
+import CentroNotificaciones from './components/CentroNotificaciones';
+import GestionUsuarios from './pages/GestionUsuarios';
 
 function App() {
   return (
@@ -24,7 +26,11 @@ function App() {
         <Route path="/obra/:folio" element={<RutaProtegida><ObraDetalle /></RutaProtegida>} />
         <Route path="/galeria" element={<RutaProtegida><Galeria /></RutaProtegida>} />
         <Route path="/comparador/:folio" element={<RutaProtegida><ComparadorSimilitud /></RutaProtegida>}/>
-        <Route path="/casos" element={<RutaProtegida><Casos /></RutaProtegida>}/></Routes>
+        <Route path="/casos" element={<RutaProtegida><Casos /></RutaProtegida>}/>
+        <Route path="/notificaciones" element={<RutaProtegida><CentroNotificaciones /></RutaProtegida>}/>
+        <Route path="/usuarios" element={<RutaProtegida><GestionUsuarios /></RutaProtegida>}/>
+        </Routes>
+        
     </Layout>
   );
 }

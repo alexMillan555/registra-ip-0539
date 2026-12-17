@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import '../App.css';
 
 const ComparadorSimilitud = () => {
-  const { folio } = useParams();          // viene de la URL /comparador/:folio
+  const { folio } = useParams();
   const navigate = useNavigate();
 
   const [cargando, setCargando] = useState(true);
@@ -11,9 +11,6 @@ const ComparadorSimilitud = () => {
   const [obraOriginal, setObraOriginal] = useState(null);
   const [similares, setSimilares] = useState([]);
 
-  // ============================================================
-  // Cargar datos del backend al montar o cambiar el folio
-  // ============================================================
   useEffect(() => {
     const cargar = async () => {
       setCargando(true);
@@ -33,21 +30,11 @@ const ComparadorSimilitud = () => {
     if (folio) cargar();
   }, [folio]);
 
-  // ============================================================
-  // Color según el porcentaje (regla de la práctica)
-  // ============================================================
-  const colorPorcentaje = (p) => {
-    if (p < 40) return '#10B981';   // verde
-    if (p <= 70) return '#F59E0B';  // amarillo
-    return '#EF4444';               // rojo
-  };
-
-  // Dentro de ComparadorSimilitud.jsx
-const reportarPlagio = async (similar) => {
+  // 👇 Función que crea el caso (recibe el "similar" por parámetro)
+  const reportarPlagio = async (similar) => {
     try {
-      // Generar folio personalizado: CASO-<timestamp>
       const folioCaso = `CASO-${Date.now()}`;
-  
+
       const resp = await fetch('http://localhost:4000/casos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -58,20 +45,17 @@ const reportarPlagio = async (similar) => {
           porcentajeSimilitud: similar.porcentajeSimilitud
         })
       });
-  
+
       const data = await resp.json();
       if (!resp.ok) throw new Error(data.error || 'Error al crear el caso');
-  
+
       alert(`Caso ${folioCaso} creado correctamente.`);
-      navigate('/casos'); // ir al tablero Kanban
+      navigate('/casos');
     } catch (err) {
       alert(`No se pudo crear el caso: ${err.message}`);
     }
   };
 
-  // ============================================================
-  // Render
-  // ============================================================
   if (cargando) return <p className="comparador-msg">Cargando comparación...</p>;
   if (error) return <p className="comparador-msg comparador-error">⚠️ {error}</p>;
   if (!obraOriginal) return <p className="comparador-msg">Obra no encontrada.</p>;
@@ -80,7 +64,6 @@ const reportarPlagio = async (similar) => {
     <div className="comparador-container">
       <h2 className="comparador-titulo">Comparador de Similitud</h2>
 
-      {/* Obra original */}
       <div className="tarjeta-original">
         <h3>Obra original</h3>
         {obraOriginal.rutaArchivo && (
@@ -97,7 +80,6 @@ const reportarPlagio = async (similar) => {
         <p><strong>Descripción:</strong> {obraOriginal.descripcion || '(Sin descripción)'}</p>
       </div>
 
-      {/* Similares */}
       <h3 className="comparador-subtitulo">Posibles coincidencias</h3>
 
       {similares.length === 0 && (
@@ -105,49 +87,45 @@ const reportarPlagio = async (similar) => {
       )}
 
       <div className="comparador-grid">
-        {similares.map((s) => {
-          const color = colorPorcentaje(s.porcentajeSimilitud);
-          return (
-            <div key={s.folio} className="tarjeta-similar">
-              {s.rutaArchivo && (
-                <img
-                  src={`http://localhost:4000${s.rutaArchivo}`}
-                  alt={s.titulo}
-                  className="comparador-img"
-                />
-              )}
-              <p><strong>Folio:</strong> {s.folio}</p>
-              <p><strong>Título:</strong> {s.titulo}</p>
-              <p><strong>Categoría:</strong> {s.categoria}</p>
-              <p><strong>Autor:</strong> {s.autor}</p>
-              <p><strong>Descripción:</strong> {s.descripcion || '(Sin descripción)'}</p>
+        {similares.map((similar) => (
+          <div key={similar.folio} className="tarjeta-similar">
+            {similar.rutaArchivo && (
+              <img
+                src={`http://localhost:4000${similar.rutaArchivo}`}
+                alt={similar.titulo}
+                className="comparador-img"
+              />
+            )}
+            <p><strong>Folio:</strong> {similar.folio}</p>
+            <p><strong>Título:</strong> {similar.titulo}</p>
+            <p><strong>Categoría:</strong> {similar.categoria}</p>
+            <p><strong>Autor:</strong> {similar.autor}</p>
+            <p><strong>Descripción:</strong> {similar.descripcion || '(Sin descripción)'}</p>
 
-              {/* Medidor de similitud */}
-              <div className="medidor">
-                <div
-                  className="medidor-relleno"
-                  style={{
-                    width: `${s.porcentajeSimilitud}%`,
-                    backgroundColor: color
-                  }}
-                />
-              </div>
-              <p className="medidor-texto" style={{ color }}>
-                {s.porcentajeSimilitud}% de similitud
-              </p>
-
-              {/* Botón reportar solo si > 70% */}
-              {s.porcentajeSimilitud > 70 && (
-                  <button
-                  className="btn-reportar"
-                  onClick={() => reportarPlagio(similar)}
-                >
-                  ⚠️ Reportar como plagio
-                </button>
-              )}
+            <div className="medidor">
+              <div
+                className="medidor-relleno"
+                style={{
+                  width: `${similar.porcentajeSimilitud}%`,
+                  backgroundColor:
+                    similar.porcentajeSimilitud > 70 ? '#EF4444' :
+                    similar.porcentajeSimilitud >= 40 ? '#F59E0B' : '#10B981'
+                }}
+              />
             </div>
-          );
-        })}
+            <p className="medidor-texto">{similar.porcentajeSimilitud}% de similitud</p>
+
+            {/* 👇 El botón va DENTRO del .map, así "similar" existe */}
+            {similar.porcentajeSimilitud > 70 && (
+              <button
+                className="btn-reportar"
+                onClick={() => reportarPlagio(similar)}
+              >
+                ⚠️ Reportar como plagio
+              </button>
+            )}
+          </div>
+        ))}
       </div>
 
       <button className="btn-volver" onClick={() => navigate(-1)}>

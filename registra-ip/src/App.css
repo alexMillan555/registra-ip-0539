@@ -107,6 +107,7 @@
     font-weight: 500;
     font-size: 0.95rem;
     transition: color 0.2s ease;
+    color: gray;
   }
   
   .header-nav a:hover {
@@ -2290,4 +2291,111 @@
   font-style: italic;
   padding: 1rem 0;
   margin: 0;
+}
+
+.casos-error-403 {
+  background: #FEE2E2;
+  color: #991B1B;
+  border-left: 4px solid #EF4444;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.casos-solo-lectura {
+  background: #FEF3C7;
+  color: #92400E;
+  border-left: 4px solid #F59E0B;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-weight: 500;
+}
+
+/*CENTRO NOTIFICACIONES*/
+
+.notif-container {
+  max-width: 700px;
+  margin: 2rem auto;
+  padding: 1.5rem;
+  background: #FFFFFF;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.notif-titulo {
+  color: #050539;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.notif-badge {
+  background: #EF4444;
+  color: white;
+  border-radius: 999px;
+  padding: 0.1rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.notif-lista {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.notif-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem;
+  border-radius: 8px;
+  margin-bottom: 0.5rem;
+  background: #F9FAFB;
+}
+
+.notif-item.no-leida {
+  border-left: 4px solid #050539;
+  background: #EEF2FF;
+}
+
+.notif-item.leida {
+  opacity: 0.7;
+}
+
+.notif-mensaje {
+  margin: 0;
+  font-weight: 500;
+  color: #111827;
+}
+
+.notif-fecha {
+  margin: 0.25rem 0 0;
+  font-size: 0.75rem;
+  color: #6B7280;
+}
+
+.btn-marcar-leida {
+  background: #050539;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 0.4rem 0.8rem;
+  font-size: 0.8rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn-marcar-leida:hover {
+  background: #1E1E6B;
+}
+
+.notif-msg {
+  text-align: center;
+  color: #6B7280;
+  padding: 1rem;
 }

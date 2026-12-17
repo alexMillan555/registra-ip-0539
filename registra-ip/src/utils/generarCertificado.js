@@ -182,7 +182,7 @@ export const generarCertificado = async (obra) => {
   const yLeyenda = 195;
   let nombreRegistrador = "Admin Registra-IP";
   try {
-    const userStr = localStorage.getItem('registraUsuarioIp');
+    const userStr = localStorage.getItem('registraIpUsuario');
     if (userStr) nombreRegistrador = JSON.parse(userStr).nombre || nombreRegistrador;
   } catch (e) {}
 

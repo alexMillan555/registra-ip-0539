@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
+import { getRol } from '../utils/sesion';
 import '../App.css';
 
 const COLUMNAS = [
@@ -11,9 +12,13 @@ const COLUMNAS = [
 
 const Casos = () => {
   const navigate = useNavigate();
+  const rol = getRol();
+  const esCreador = rol === 'Creador';
+
   const [casos, setCasos] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState('');
+  const [mensajeError, setMensajeError] = useState('');
 
   // Cargar casos al montar
   useEffect(() => {
@@ -48,59 +53,45 @@ const Casos = () => {
   const onDragEnd = async (result) => {
     const { destination, source, draggableId } = result;
 
-    // Si no hay destino o es la misma columna, no hacer nada
     if (!destination) return;
     if (destination.droppableId === source.droppableId) return;
 
     const nuevoEstado = destination.droppableId;
+    setMensajeError('');
 
     try {
       const resp = await fetch(`http://localhost:4000/casos/${draggableId}/estado`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          'x-rol': rol
+        },
         body: JSON.stringify({ nuevoEstado })
       });
 
       const data = await resp.json();
-      if (!resp.ok) throw new Error(data.error || 'Transición inválida');
 
-      // Actualizar estado local con el caso devuelto
+      if (resp.status === 403) {
+        // 👇 Mensaje exacto para el entregable
+        setMensajeError(data.error || 'Error 403. Como creador solo puedes ver los casos de plagio. No puedes modificarlos.');
+        return; // no actualizamos estado local -> la tarjeta rebota
+      }
+
+      if (!resp.ok) {
+        throw new Error(data.error || 'Transición inválida');
+      }
+
+      // Éxito: actualizar estado local
       setCasos(prev =>
         prev.map(c => (c.folio === draggableId ? data.caso : c))
       );
     } catch (err) {
-      alert(`No se pudo mover: ${err.message}`);
-      // Nota: al no actualizar el estado local, la tarjeta "rebota" a su columna
+      setMensajeError(err.message);
     }
   };
 
   if (cargando) return <p className="casos-msg">Cargando casos...</p>;
   if (error) return <p className="casos-msg casos-error">⚠️ {error}</p>;
-
-  // ✅ CORRECCIÓN: Estado vacío global cuando no hay ningún caso
-  if (casos.length === 0) {
-    return (
-      <div className="casos-container">
-        {/* Botón para regresar al dashboard */}
-        <div className="casos-acciones">
-            <button
-            className="btn-volver-dashboard"
-            onClick={() => navigate('/dashboard')}
-            >
-            ← Volver al Dashboard
-            </button>
-        </div>
-        <h2 className="casos-titulo">Casos de Plagio</h2>
-        <div className="casos-vacio">
-          <p className="casos-vacio-icono">📭</p>
-          <p className="casos-vacio-texto">Sin casos reportados</p>
-          <p className="casos-vacio-subtexto">
-            Cuando reportes una obra como plagio desde el comparador, aparecerá aquí.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="casos-container">
@@ -116,7 +107,20 @@ const Casos = () => {
         </button>
       </div>
 
-      {/* Si no hay casos en absoluto, mostrar mensaje */}
+      {/* Aviso de solo lectura para Creador (informativo, no bloquea el drag) */}
+      {esCreador && (
+        <p className="casos-solo-lectura">
+          🔒 Modo solo lectura: como creador puedes ver los casos, pero no modificarlos.
+        </p>
+      )}
+
+      {/* Mensaje de error 403 / transición inválida */}
+      {mensajeError && (
+        <div className="casos-error-403" role="alert">
+          ⚠️ {mensajeError}
+        </div>
+      )}
+
       {casos.length === 0 ? (
         <p className="casos-vacio">Sin casos reportados</p>
       ) : (
@@ -141,7 +145,13 @@ const Casos = () => {
                       )}
 
                       {casosCol.map((caso, index) => (
-                        <Draggable key={caso.folio} draggableId={caso.folio} index={index}>
+                        <Draggable
+                          key={caso.folio}
+                          draggableId={caso.folio}
+                          index={index}
+                          // 👇 NO isDragDisabled: el Creador también puede arrastrar
+                          // para que el backend devuelva 403 y se muestre el mensaje
+                        >
                           {(prov) => (
                             <div
                               className="caso-card"
