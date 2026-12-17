@@ -116,6 +116,9 @@ const ObraDetalle = () => {
                 🖼️ Explorar toda la Galería
               </Link>
             )}
+            <Link to={`/comparador/${obra.folio}`} className="btn-comparar">
+              🔍 Comparar similitud
+            </Link>
           </div>
         </div>
       </div>
