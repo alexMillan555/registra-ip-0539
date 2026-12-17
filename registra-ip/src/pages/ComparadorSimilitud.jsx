@@ -42,6 +42,33 @@ const ComparadorSimilitud = () => {
     return '#EF4444';               // rojo
   };
 
+  // Dentro de ComparadorSimilitud.jsx
+const reportarPlagio = async (similar) => {
+    try {
+      // Generar folio personalizado: CASO-<timestamp>
+      const folioCaso = `CASO-${Date.now()}`;
+  
+      const resp = await fetch('http://localhost:4000/casos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          folio: folioCaso,
+          folioObraOriginal: obraOriginal.folio,
+          folioObraSospechosa: similar.folio,
+          porcentajeSimilitud: similar.porcentajeSimilitud
+        })
+      });
+  
+      const data = await resp.json();
+      if (!resp.ok) throw new Error(data.error || 'Error al crear el caso');
+  
+      alert(`Caso ${folioCaso} creado correctamente.`);
+      navigate('/casos'); // ir al tablero Kanban
+    } catch (err) {
+      alert(`No se pudo crear el caso: ${err.message}`);
+    }
+  };
+
   // ============================================================
   // Render
   // ============================================================
@@ -111,9 +138,9 @@ const ComparadorSimilitud = () => {
 
               {/* Botón reportar solo si > 70% */}
               {s.porcentajeSimilitud > 70 && (
-                <button
+                  <button
                   className="btn-reportar"
-                  onClick={() => navigate(`/reportar/${s.folio}`)}
+                  onClick={() => reportarPlagio(similar)}
                 >
                   ⚠️ Reportar como plagio
                 </button>
