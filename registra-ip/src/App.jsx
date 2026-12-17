@@ -7,6 +7,7 @@ import RegistrarObra from './pages/RegistrarObra';
 import ObraDetalle from './pages/ObraDetalle'; // 🔑 NUEVO IMPORT
 import Galeria from './pages/Galeria'; // 🔑 NUEVO IMPORT
 import ComparadorSimilitud from './pages/ComparadorSimilitud';
+import Casos from './pages/Casos';
 
 function App() {
   return (
@@ -23,7 +24,7 @@ function App() {
         <Route path="/obra/:folio" element={<RutaProtegida><ObraDetalle /></RutaProtegida>} />
         <Route path="/galeria" element={<RutaProtegida><Galeria /></RutaProtegida>} />
         <Route path="/comparador/:folio" element={<RutaProtegida><ComparadorSimilitud /></RutaProtegida>}/>
-      </Routes>
+        <Route path="/casos" element={<RutaProtegida><Casos /></RutaProtegida>}/></Routes>
     </Layout>
   );
 }
