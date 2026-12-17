@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import '../App.css';
+import { API_URL } from '../config';
 
 const ComparadorSimilitud = () => {
   const { folio } = useParams();
@@ -16,7 +17,7 @@ const ComparadorSimilitud = () => {
       setCargando(true);
       setError('');
       try {
-        const resp = await fetch(`http://localhost:4000/obras/${folio}/similares`);
+        const resp = await fetch(API_URL + `obras/${folio}/similares`);
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || 'Error al cargar similitudes');
         setObraOriginal(data.obraOriginal);
@@ -35,7 +36,7 @@ const ComparadorSimilitud = () => {
     try {
       const folioCaso = `CASO-${Date.now()}`;
 
-      const resp = await fetch('http://localhost:4000/casos', {
+      const resp = await fetch(API_URL + 'casos', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -68,8 +69,8 @@ const ComparadorSimilitud = () => {
         <h3>Obra original</h3>
         {obraOriginal.rutaArchivo && (
           <img
-            src={`http://localhost:4000${obraOriginal.rutaArchivo}`}
-            alt={obraOriginal.titulo}
+            src={API_URL + `${obraOriginal.rutaArchivo}`}
+            alt={`Obra original: ${obraOriginal.titulo}`} 
             className="comparador-img"
           />
         )}
@@ -91,8 +92,8 @@ const ComparadorSimilitud = () => {
           <div key={similar.folio} className="tarjeta-similar">
             {similar.rutaArchivo && (
               <img
-                src={`http://localhost:4000${similar.rutaArchivo}`}
-                alt={similar.titulo}
+                src={API_URL + `${similar.rutaArchivo}`}
+                alt={`Posible coincidencia: ${similar.titulo}`}
                 className="comparador-img"
               />
             )}

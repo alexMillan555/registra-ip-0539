@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import '../App.css';
+import { API_URL } from '../config';
 
 const Galeria = () => {
   const [obras, setObras] = useState([]);
@@ -10,7 +11,7 @@ const Galeria = () => {
   useEffect(() => {
     const cargar = async () => {
       try {
-        const resp = await fetch('http://localhost:4000/obras');
+        const resp = await fetch(API_URL + 'obras');
         const data = await resp.json();
         if (resp.ok) setObras(data.obras || []);
       } catch {}
@@ -52,8 +53,8 @@ const Galeria = () => {
             <div key={obra.folio} className="galeria-card">
               {obra.rutaArchivo && (
                 <img
-                  src={`http://localhost:4000${obra.rutaArchivo}`}
-                  alt={obra.titulo}
+                  src={API_URL + `${obra.rutaArchivo}`}
+                  alt={`Obra ${obra.titulo} de ${obra.autor}`}
                   className="galeria-img"
                 />
               )}

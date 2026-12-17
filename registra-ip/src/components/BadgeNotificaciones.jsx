@@ -1,5 +1,6 @@
 // src/components/BadgeNotificaciones.jsx
 import React, { useEffect, useState } from 'react';
+import { API_URL } from '../config';
 
 const BadgeNotificaciones = () => {
   const [noLeidas, setNoLeidas] = useState(0);
@@ -7,7 +8,7 @@ const BadgeNotificaciones = () => {
   useEffect(() => {
     const cargar = async () => {
       try {
-        const r = await fetch('http://localhost:4000/notificaciones');
+        const r = await fetch(API_URL + 'notificaciones');
         const d = await r.json();
         if (r.ok) setNoLeidas(d.noLeidas || 0);
       } catch {

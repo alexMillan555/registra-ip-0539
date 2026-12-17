@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import '../App.css';
+import { API_URL } from '../config';
 
 const Dashboard = () => {
   const [usuario, setUsuario] = useState(null);
@@ -18,7 +19,7 @@ const Dashboard = () => {
     const cargarObras = async () => {
       try {
         setCargando(true);
-        const respuesta = await fetch('http://localhost:4000/obras');
+        const respuesta = await fetch(API_URL + 'obras');
         if (!respuesta.ok) throw new Error('Error al cargar las obras');
         
         const datos = await respuesta.json();
@@ -61,7 +62,7 @@ const Dashboard = () => {
         <Link to="/casos" className="btn-casos-plagio">
           ⚠️Casos de plagio
         </Link>
-        <Link to="/notificaciones" className="btn-notificaciones">
+        <Link to="/notificaciones" className="btn-notificaciones" aria-label="Centro de notificaciones">
           🔔 Centro de notificaciones
         </Link>
       </div>
@@ -94,7 +95,7 @@ const Dashboard = () => {
               >
                 <div className="obra-imagen-container">
                   {obra.rutaArchivo ? (
-                    <img src={`http://localhost:4000${obra.rutaArchivo}`} alt={obra.titulo} className="obra-imagen" />
+                    <img src={API_URL + `${obra.rutaArchivo}`} alt={obra.titulo} className="obra-imagen" />
                   ) : (
                     <div className="obra-sin-imagen">📄 Sin archivo</div>
                   )}

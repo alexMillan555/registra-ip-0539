@@ -3,6 +3,7 @@ import { DragDropContext, Droppable, Draggable } from '@hello-pangea/dnd';
 import { useNavigate } from 'react-router-dom';
 import { getRol } from '../utils/sesion';
 import '../App.css';
+import { API_URL } from '../config';
 
 const COLUMNAS = [
   { id: 'Reportado', titulo: 'Reportado' },
@@ -24,7 +25,7 @@ const Casos = () => {
   useEffect(() => {
     const cargar = async () => {
       try {
-        const resp = await fetch('http://localhost:4000/casos');
+        const resp = await fetch(API_URL + 'casos');
         const data = await resp.json();
         if (!resp.ok) throw new Error(data.error || 'Error al cargar casos');
         setCasos(data.casos || []);
@@ -60,7 +61,7 @@ const Casos = () => {
     setMensajeError('');
 
     try {
-      const resp = await fetch(`http://localhost:4000/casos/${draggableId}/estado`, {
+      const resp = await fetch(API_URL + `casos/${draggableId}/estado`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',

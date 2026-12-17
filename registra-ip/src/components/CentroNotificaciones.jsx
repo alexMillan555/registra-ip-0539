@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import '../App.css';
+import { API_URL } from '../config';
 
 const CentroNotificaciones = () => {
   const [notificaciones, setNotificaciones] = useState([]);
@@ -8,7 +9,7 @@ const CentroNotificaciones = () => {
 
   const cargar = async () => {
     try {
-      const resp = await fetch('http://localhost:4000/notificaciones');
+      const resp = await fetch(API_URL+'notificaciones');
       const data = await resp.json();
       if (resp.ok) {
         setNotificaciones(data.notificaciones || []);
@@ -29,7 +30,7 @@ const CentroNotificaciones = () => {
 
   const marcarLeida = async (id) => {
     try {
-      const resp = await fetch(`http://localhost:4000/notificaciones/${id}/leida`, {
+      const resp = await fetch(API_URL + `notificaciones/${id}/leida`, {
         method: 'PATCH'
       });
       if (resp.ok) {

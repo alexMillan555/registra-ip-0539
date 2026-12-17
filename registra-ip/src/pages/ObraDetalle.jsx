@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate, useLocation, Link } from 'react-router-dom';
 import { generarCertificado } from '../utils/generarCertificado';
 import '../App.css';
+import { API_URL } from '../config';
 
 const ObraDetalle = () => {
   const { folio } = useParams(); 
@@ -26,7 +27,7 @@ const ObraDetalle = () => {
     const cargarObra = async () => {
       try {
         setCargando(true);
-        const respuesta = await fetch('http://localhost:4000/obras');
+        const respuesta = await fetch(API_URL + 'obras');
         if (!respuesta.ok) throw new Error('Error al conectar con el servidor');
         
         const datos = await respuesta.json();
@@ -72,7 +73,7 @@ const ObraDetalle = () => {
       <div className="detalle-card">
         <div className="detalle-imagen-container">
           {obra.rutaArchivo ? (
-            <img src={`http://localhost:4000${obra.rutaArchivo}`} alt={obra.titulo} className="detalle-imagen" />
+            <img src={API_URL + `${obra.rutaArchivo}`} alt={obra.titulo} className="detalle-imagen" />
           ) : (
             <div className="detalle-sin-imagen">📄 Sin imagen disponible</div>
           )}

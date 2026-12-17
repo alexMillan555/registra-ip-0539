@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import BarraProgreso from '../components/BarraProgreso';
 import '../App.css';
+import { API_URL } from '../config';
 
 // ==========================================================
 // 🔑 CONFIGURACIÓN DEL FOLIO
@@ -154,7 +155,7 @@ const RegistrarObra = () => {
       formData.append('descripcion', datosWizard.descripcion);
       formData.append('autor', datosWizard.autor);
 
-      const respuesta = await fetch('http://localhost:4000/obras', {
+      const respuesta = await fetch(API_URL + 'obras', {
         method: 'POST',
         body: formData
       });
